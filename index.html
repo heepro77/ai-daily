@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AI 매일 학습</title>
+<meta name="description" content="하루 1분, 듀오링고처럼 매일 배우는 AI 활용법 15레슨과 실전 프롬프트집.">
+<meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111411" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 학습">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root {
+    --bg: #f6f7f5;
+    --surface: #ffffff;
+    --surface-sub: #eef2ee;
+    --text: #181a18;
+    --text-sub: #555c55;
+    --border: #dfe5df;
+    --brand: #16a34a;
+    --brand-dark: #15803d;
+    --brand-soft: #dcfce7;
+    --accent: #f59e0b;
+    --accent-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --tab-h: 54px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111411;
+      --surface: #1b201b;
+      --surface-sub: #252c25;
+      --text: #f1f5f1;
+      --text-sub: #a3afa3;
+      --border: #2e372e;
+      --brand: #22c55e;
+      --brand-dark: #16a34a;
+      --brand-soft: #143320;
+      --accent: #fbbf24;
+      --accent-soft: #36290c;
+      --danger: #f87171;
+      --danger-soft: #3a1616;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    overscroll-behavior-y: contain;
+  }
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 10px 12px calc(var(--tab-h) + env(safe-area-inset-bottom) + 14px);
+  }
+  .hidden { display: none !important; }
+
+  /* 상단 요약 바 */
+  .top-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .stat-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-weight: 800;
+    font-size: 18px;
+  }
+  .stat-pill .lbl {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+  .stat-streak { color: var(--accent); }
+  .stat-xp { color: var(--brand); }
+  .today-badge {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .today-badge.wait {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* 오늘의 추천 레슨 배너 */
+  .hero-card {
+    background: var(--brand);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-bottom: 4px solid var(--brand-dark);
+    cursor: pointer;
+  }
+  .hero-card:active { transform: translateY(1px); }
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.9;
+    margin-bottom: 2px;
+  }
+  .hero-title {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 23px;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .hero-sub {
+    font-size: 15px;
+    opacity: 0.95;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hero-go {
+    background: rgba(255,255,255,0.22);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 15px;
+  }
+
+  /* 유닛 아코디언 */
+  .unit-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .unit-head {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .unit-title {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .unit-meta {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .unit-progress {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--brand);
+    white-space: nowrap;
+  }
+  .lesson-list {
+    border-top: 1px solid var(--border);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lesson-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface-sub);
+    border: 1.5px solid var(--border);
+    border-bottom-width: 3px;
+    border-radius: 12px;
+    padding: 11px 13px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .lesson-btn.done {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+  .lesson-btn:active { transform: translateY(1px); }
+  .lesson-name {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .lesson-desc {
+    font-size: 14px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .lesson-tag {
+    font-size: 14px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--surface);
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+  .lesson-btn.done .lesson-tag {
+    background: var(--brand);
+    color: #fff;
+  }
+
+  /* 학습 화면 (풀스크린 느낌) */
+  .study-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .back-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 800;
+    padding: 7px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .prog-track {
+    flex: 1;
+    height: 12px;
+    background: var(--surface-sub);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--brand);
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+  .step-txt {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-sub);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 24px;
+    line-height: 1.3;
+    margin: 0 0 10px;
+  }
+  .card-body {
+    font-size: 18px;
+    line-height: 1.6;
+    margin: 0 0 12px;
+  }
+  .compare-box {
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .compare-bad {
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+  }
+  .compare-good {
+    background: var(--brand-soft);
+    border: 1px solid var(--brand);
+  }
+  .compare-lbl {
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  /* 퀴즈 보기 */
+  .quiz-q {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.45;
+    margin: 0 0 14px;
+  }
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    border-radius: 14px;
+    padding: 14px 15px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .opt-btn.selected {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .opt-btn.correct {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .opt-btn.wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .feedback-box {
+    border-radius: 14px;
+    padding: 13px 15px;
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .feedback-box.ok {
+    background: var(--brand-soft);
+    border: 1.5px solid var(--brand);
+  }
+  .feedback-box.no {
+    background: var(--danger-soft);
+    border: 1.5px solid var(--danger);
+  }
+
+  /* 메인 액션 버튼 */
+  .primary-btn {
+    width: 100%;
+    background: var(--brand);
+    color: #fff;
+    border: 0;
+    border-bottom: 4px solid var(--brand-dark);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 19px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .primary-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .primary-btn:active:not(:disabled) { transform: translateY(1px); }
+
+  .copy-btn {
+    width: 100%;
+    background: var(--surface-sub);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-bottom-width: 3px;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+  .prompt-pre {
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 16px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+  }
+
+  /* 프롬프트집 / 기록 탭 */
+  .prompt-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .prompt-head {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    padding: 12px 14px;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .prompt-body {
+    padding: 0 14px 14px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  .record-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .record-tile {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .record-val {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 30px;
+    color: var(--brand);
+    line-height: 1.15;
+  }
+  .record-lbl {
+    font-size: 15px;
+    color: var(--text-sub);
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .ask-link {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1.5px solid var(--brand);
+    color: var(--brand);
+    border-radius: 14px;
+    padding: 13px;
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 10px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ask-link:active { transform: translateY(1px); }
+  .hint-line {
+    font-size: 15px;
+    color: var(--text-sub);
+    margin-top: 9px;
+    line-height: 1.45;
+  }
+
+  /* 아이콘 없는 글자 전용 하단 탭 */
+  .bottom-tabs {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--surface);
+    border-top: 1.5px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+    display: flex;
+    z-index: 50;
+  }
+  .tab-btn {
+    flex: 1;
+    height: var(--tab-h);
+    background: transparent;
+    border: 0;
+    color: var(--text-sub);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    position: relative;
+  }
+  .tab-btn.active {
+    color: var(--brand);
+    font-weight: 900;
+  }
+  .tab-btn.active::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 22%; right: 22%;
+    height: 3px;
+    background: var(--brand);
+    border-radius: 0 0 4px 4px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 1. 학습 홈 -->
+  <div id="view-learn">
+    <div class="top-stats">
+      <div class="stat-group">
+        <div class="stat-pill stat-streak"><span id="ui-streak">0</span><span class="lbl">일 연속</span></div>
+        <div class="stat-pill stat-xp"><span id="ui-xp">0</span><span class="lbl">XP</span></div>
+      </div>
+      <div id="ui-today-badge" class="today-badge wait">오늘 미완료</div>
+    </div>
+
+    <div id="hero-next" class="hero-card">
+      <div class="hero-kicker">오늘의 1분 학습</div>
+      <div id="hero-title" class="hero-title">1강. 예시를 먼저 보여주는 퓨샷</div>
+      <div class="hero-sub">
+        <span id="hero-desc">말로 설명하지 말고 샘플 2개만 던지세요</span>
+        <span class="hero-go">시작</span>
+      </div>
+    </div>
+
+    <div id="unit-container"></div>
+  </div>
+
+  <!-- 2. 프롬프트집 -->
+  <div id="view-prompts" class="hidden">
+    <div class="card" style="padding:12px 14px; margin-bottom:10px;">
+      <div style="font-size:19px; font-weight:800;">바로 복사해 쓰는 실전 프롬프트</div>
+      <div style="font-size:15px; color:var(--text-sub);">항목을 눌러 펼친 뒤 복사해서 GPT·클로드·피클에 바로 붙여넣으세요.</div>
+    </div>
+    <div id="prompt-list"></div>
+  </div>
+
+  <!-- 3. 기록 -->
+  <div id="view-record" class="hidden">
+    <div class="record-grid">
+      <div class="record-tile">
+        <div id="rec-streak" class="record-val">0일</div>
+        <div class="record-lbl">연속 학습</div>
+      </div>
+      <div class="record-tile">
+        <div id="rec-xp" class="record-val">0 XP</div>
+        <div class="record-lbl">누적 포인트</div>
+      </div>
+      <div class="record-tile">
+        <div id="rec-done" class="record-val">0 / 15</div>
+        <div class="record-lbl">완료한 레슨</div>
+      </div>
+      <div class="record-tile">
+        <div id="rec-level" class="record-val">입문</div>
+        <div class="record-lbl">현재 등급</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:18px; font-weight:800; margin-bottom:6px;">이 앱 공유하기</div>
+      <div style="font-size:16px; color:var(--text-sub);">하루 1레슨씩 풀고, 필요하면 아래 버튼으로 앱 링크를 복사해 함께 보내세요.</div>
+      <button id="btn-share" class="ask-link" type="button">이 앱 링크 복사하기</button>
+      <div class="hint-line">휴대폰 브라우저 메뉴에서 ‘홈 화면에 추가’를 누르면 앱처럼 전체 화면으로 열립니다.</div>
+    </div>
+  </div>
+
+  <!-- 4. 레슨 진행 화면 -->
+  <div id="view-study" class="hidden">
+    <div class="study-head">
+      <button id="btn-study-back" class="back-btn" type="button">← 뒤로</button>
+      <div class="prog-track"><div id="study-prog" class="prog-fill" style="width:25%"></div></div>
+      <div id="study-step-txt" class="step-txt">1/4</div>
+    </div>
+    <div id="study-body"></div>
+  </div>
+</div>
+
+<!-- 아이콘 없는 글자 전용 하단 탭 -->
+<nav id="bottom-tabs" class="bottom-tabs">
+  <button class="tab-btn active" data-tab="learn" type="button">학습</button>
+  <button class="tab-btn" data-tab="prompts" type="button">프롬프트집</button>
+  <button class="tab-btn" data-tab="record" type="button">기록</button>
+</nav>
+
+<script>
+const UNITS = [
+  {
+    id: 'u1',
+    title: '1단계 · 말 잘 듣게 시키는 기본기',
+    sub: '설명 길게 하지 않고 원하는 답 바로 뽑기',
+    lessons: [
+      {
+        id: 'u1l1',
+        title: '1강. 예시를 먼저 보여주는 퓨샷(Few-shot)',
+        desc: '톤과 구조를 설명 말고 샘플 2개로 고정',
+        concept: 'AI에게 "깔끔하게 써줘"라고 길게 설명하는 것보다, 마음에 드는 샘플 2~3개를 먼저 붙여 넣고 "이 스타일 그대로 써줘"라고 하는 게 10배 정확합니다.',
+        bad: '"중고 캠핑카 홍보글 친근하고 전문적으로 잘 써줘."',
+        good: '"아래 2개 글의 말투·줄바꿈·문장 길이 그대로 맞춰서 804저5831 포터 캠핑카 홍보글 써줘. [샘플1] [샘플2]"',
+        prompt: '아래 예시 2개의 말투, 소제목 구조, 문장 길이를 그대로 따라 해서 다음 내용으로 작성해 줘.\n\n[예시 1]\n(여기에 잘된 글 붙여넣기)\n\n[예시 2]\n(여기에 잘된 글 붙여넣기)\n\n[새로 쓸 주제]\n- ',
+        quizzes: [
+          {
+            q: '유튜브나 블로그 글을 원하는 말투로 한 번에 뽑으려면 어떻게 시키는 게 가장 좋을까요?',
+            opts: [
+              '형용사를 많이 넣어 길게 설명한다 ("감성적이고 세련되게")',
+              '마음에 드는 기존 글 2개를 예시로 주고 이대로 쓰라고 한다',
+              '일단 길게 쓰라고 한 뒤 계속 고쳐달라고 한다'
+            ],
+            ans: 1,
+            exp: '예시 2~3개를 먼저 보여주는 퓨샷 방식이 말투와 구조를 가장 빠르고 정확하게 복제합니다.'
+          },
+          {
+            q: '다음 중 퓨샷 프롬프트로 가장 알맞은 지시는?',
+            opts: [
+              '"인력관리 공지사항 알아서 잘 써줘"',
+              '"이 3줄 공지 예시랑 똑같은 어투로 내일 현장 집합 공지 써줘"',
+              '"공지사항 쓰는 법 알려줘"'
+            ],
+            ans: 1,
+            exp: '실제 예시를 던지고 같은 어투로 새 주제를 맡기는 것이 핵심입니다.'
+          }
+        ]
+      },
+      {
+        id: 'u1l2',
+        title: '2강. 뼈대 먼저 뽑는 2단계 작성법',
+        desc: '목차 5줄 먼저 확인하고 본문 채우기',
+        concept: '처음부터 "전체 글 써줘" 하면 뻔한 서론만 길어집니다. ① 먼저 소제목(뼈대)만 5줄 뽑아 방향을 맞춘 뒤 ② 각 칸을 채우라고 나누어 시키세요.',
+        bad: '"자동차보험 절약법 블로그 글 2,000자 한 번에 써줘."',
+        good: '"1단계: 조회수 잘 나오는 목차 5줄만 먼저 짜줘." → 확인 후 → "2단계: 각 항목 3줄씩 구체적 숫자 넣어서 채워줘."',
+        prompt: '지금 바로 본문을 쓰지 말고, 먼저 [주제]로 클릭이 잘 나오는 소제목 목차 5개만 짜줘. 각 소제목마다 들어갈 핵심 1줄도 같이 적어줘.\n\n주제: ',
+        quizzes: [
+          {
+            q: '긴 글을 시킬 때 2단계 작성법의 첫 번째 질문으로 맞는 것은?',
+            opts: [
+              '일단 초안부터 2,000자로 뽑아줘',
+              '본문 쓰지 말고 소제목 목차 5개만 먼저 짜줘',
+              '결론부터 길게 써줘'
+            ],
+            ans: 1,
+            exp: '목차(뼈대)를 먼저 보고 고쳐야 나중에 본문 전체를 다시 쓰는 수고를 줄일 수 있습니다.'
+          },
+          {
+            q: '목차가 마음에 들었을 때 두 번째 지시로 가장 좋은 것은?',
+            opts: [
+              '"이 목차대로 알아서 길게 늘려줘"',
+              '"3번 목차는 빼고, 나머지 각 항목당 실제 예시 1개씩 넣어 3줄로 채워줘"',
+              '"제목만 다시 10개 뽑아줘"'
+            ],
+            ans: 1,
+            exp: '분량과 들어갈 재료(예시, 숫자)를 콕 집어 주면 군더더기가 사라집니다.'
+          }
+        ]
+      },
+      {
+        id: 'u1l3',
+        title: '3강. 역할·대상·금지어 못 박기',
+        desc: '누가, 누구에게 쓰는지 + 절대 빼야 할 말 지정',
+        concept: 'AI는 기본적으로 착하고 뻔한 말투를 씁니다. "누구 입장에서, 누구에게, 무엇을 절대 쓰지 말고" 3가지만 먼저 못 박으면 전문가 글로 바뀝니다.',
+        bad: '"캠핑카 매물 설명서 좀 써줘."',
+        good: '"10년 차 캠핑카 딜러 입장에서, 첫 차 구매자 대상으로 써줘. 과장 광고·느낌표·이모지는 빼고 사실 위주로."',
+        prompt: '너는 [역할]이야. [대상]이 읽고 바로 이해할 수 있게 작성해 줘.\n- 금지어/제외: 느낌표, 과장 표현, 뻔한 인사말\n- 포함할 내용: ',
+        quizzes: [
+          {
+            q: 'AI 특유의 뻔하고 가벼운 말투("놀라운!", "최고의!")를 없애는 가장 확실한 방법은?',
+            opts: [
+              '제외할 표현(느낌표, 과장 수식어 금지)을 직접 적는다',
+              '더 길게 쓰라고 한다',
+              '영어로 번역했다가 다시 번역한다'
+            ],
+            ans: 0,
+            exp: '하지 말아야 할 금지어·형식을 명시하면 AI의 뻔한 상투어가 바로 빠집니다.'
+          },
+          {
+            q: '거래처 안내문을 쓸 때 가장 먼저 넣어야 할 3가지 조건은?',
+            opts: [
+              '글자색, 폰트, 배경색',
+              '작성자 역할, 읽는 대상, 빼야 할 표현',
+              '작성 날짜, 날씨, 기분'
+            ],
+            ans: 1,
+            exp: '누가 누구에게 쓰는지와 금지 조건이 잡혀야 톤이 흔들리지 않습니다.'
+          }
+        ]
+      },
+      {
+        id: 'u1l4',
+        title: '4강. 출력 형식 고정하기 (표·복붙용)',
+        desc: '줄글 대신 바로 써먹는 모양으로 받기',
+        concept: '비교나 전달용 내용은 줄글로 받으면 다시 정리해야 합니다. 처음부터 "2열 표로", "복사해서 문자 보낼 수 있게 본문만"처럼 출력 모양을 정해 주세요.',
+        bad: '"투룸 매물 3개 장단점 비교해 줘."',
+        good: '"매물명 | 보증금/월세 | 주차 | 핵심 단점 4칸 표로 정리하고, 맨 아래 추천 1순위만 1줄로 적어줘."',
+        prompt: '아래 내용을 [2열 비교표 / 3줄 요약 / 바로 보낼 문자 본문] 형식으로만 출력해 줘. 앞뒤 인사말이나 설명은 빼고 결과만 줘.\n\n내용: ',
+        quizzes: [
+          {
+            q: '여러 견적서나 매물을 한눈에 비교하고 싶을 때 가장 좋은 출력 형식 지정은?',
+            opts: [
+              '"자세히 줄글로 풀어서 설명해 줘"',
+              '"항목별 표로 만들고 맨 아래 총액 비교 1줄만 추가해 줘"',
+              '"시처럼 운율을 맞춰줘"'
+            ],
+            ans: 1,
+            exp: '숫자와 조건 비교는 표 형식을 지정해야 한눈에 판단하기 쉽습니다.'
+          },
+          {
+            q: '바로 복사해서 문자나 카페에 붙여넣을 글을 받을 때 붙이면 좋은 말은?',
+            opts: [
+              '"앞뒤 설명이나 인사말 빼고 본문만 출력해 줘"',
+              '"네 생각도 같이 적어줘"',
+              '"관련 뉴스 링크도 달아줘"'
+            ],
+            ans: 0,
+            exp: '"인사말 빼고 결과만"을 붙이면 복붙할 때 지우는 수고가 없어집니다.'
+          }
+        ]
+      },
+      {
+        id: 'u1l5',
+        title: '5강. 조건 쪼개서 검수시키기',
+        desc: '쓴 다음 "틀린 것·빠진 것" 스스로 잡게 하기',
+        concept: '한 번에 완벽한 답이 안 나올 땐 AI에게 검수자 역할을 맡기세요. 초안을 만든 뒤 "여기서 애매하거나 누락된 숫자 3개만 찾아줘"라고 하면 실수가 확 줄어듭니다.',
+        bad: '"이 계약서 괜찮은지 그냥 봐줘."',
+        good: '"이 문구에서 오해 소지가 있거나, 날짜·금액·조건이 빠진 부분만 목록으로 짚어줘."',
+        prompt: '방금 작성한 초안에서 다음 3가지만 검수해 줘.\n1. 근거 없는 추측이나 과장된 표현\n2. 날짜·금액·연락처 중 빠진 항목\n3. 읽는 사람이 오해할 만한 문장',
+        quizzes: [
+          {
+            q: '중요한 공지나 견적 안내문을 보내기 전 AI에게 시키면 가장 효과적인 마지막 단계는?',
+            opts: [
+              '같은 글을 5번 다시 쓰게 한다',
+              '빠진 조건(날짜·금액)이나 오해 소지 문장만 짚어달라고 검수시킨다',
+              '영어로 바꿔보라고 한다'
+            ],
+            ans: 1,
+            exp: '생성 역할과 검수 역할을 나누어 시키면 놓친 조건을 스스로 잡아냅니다.'
+          },
+          {
+            q: 'AI가 엉뚱한 사실을 지어내는 걸 줄이려면 어떻게 말해야 할까요?',
+            opts: [
+              '"내가 준 정보 안에서만 쓰고, 없는 숫자는 [확인필요]로 비워둬"',
+              '"모르면 적당히 비슷한 숫자를 넣어줘"',
+              '"최대한 자신감 있게 써줘"'
+            ],
+            ans: 0,
+            exp: '없는 정보는 비워두라고 지시해야 거짓 숫자가 섞이지 않습니다.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u2',
+    title: '2단계 · 카페·블로그·쇼츠 카피',
+    sub: '조회수 터지는 구조 그대로 복제하기',
+    lessons: [
+      {
+        id: 'u2l1',
+        title: '6강. 상위 글 3단 카피 패턴',
+        desc: '도입 공감 → 핵심 비교 → 행동 유도',
+        concept: '네이버 카페·블로그 상위 노출 글은 대부분 [1. 독자 고민 2줄 → 2. 핵심 스펙/가격표 → 3. 문의/다음 행동] 3단 구조입니다. 이 뼈대에 매물 정보만 갈아 끼우세요.',
+        bad: '"차량 상태 좋습니다. 연락 주세요." (단조로운 나열)',
+        good: '"[1] 1톤 캠핑카 유지비 고민되셨죠? [2] 연식·주행·옵션 핵심 표 [3] 실매물 확인·방문 문의 방법"',
+        prompt: '아래 매물 정보를 3단 구조로 정리해 줘.\n1) 구매자가 가장 궁금해할 고민 2줄\n2) 핵심 제원·장점 5줄 요약\n3) 방문·문의 안내\n\n매물 정보: ',
+        quizzes: [
+          {
+            q: '블로그나 카페 글에서 읽는 사람이 끝까지 보게 만드는 3단 순서로 맞는 것은?',
+            opts: [
+              '연락처 → 인사말 → 스펙 나열',
+              '고민 공감 도입 → 핵심 정보 정리 → 문의/행동 안내',
+              '해시태그 30개 → 사진 → 한 줄 설명'
+            ],
+            ans: 1,
+            exp: '도입에서 내 얘기처럼 느끼게 한 뒤 핵심 정보를 보여주고 행동을 유도해야 전환이 높습니다.'
+          },
+          {
+            q: '상위 블로거 글이 2개 있을 때 가장 좋은 활용법은?',
+            opts: [
+              '글자 그대로 복사해서 올린다',
+              '두 글의 공통된 소제목 흐름과 문단 길이 패턴만 뽑아 내 정보로 채운다',
+              '첫 문장만 가져온다'
+            ],
+            ans: 1,
+            exp: '내용은 내 실데이터로 채우되 검증된 구조와 리듬만 카피하는 것이 안전하고 효과적입니다.'
+          }
+        ]
+      },
+      {
+        id: 'u2l2',
+        title: '7강. 유튜브 쇼츠 15초 후킹 문장',
+        desc: '첫 3초에 멈추게 만드는 숫자·반전 질문',
+        concept: '쇼츠는 첫 3초 안에 안 잡으면 넘어갑니다. 인사("안녕하세요")를 빼고, 바로 숫자나 결론부터 던지세요. 자막은 쉼표·느낌표 없이 짧게 끊습니다.',
+        bad: '"안녕하세요 오늘은 포터 캠핑카를 소개해 드리겠습니다!"',
+        good: '"1천만 원대 LPG 캠핑카 유지비가 이 정도밖에 안 나옵니다"',
+        prompt: '아래 차량/주제로 유튜브 쇼츠 첫 3초 후킹 문장 5개만 뽑아줘.\n조건: 인사말 금지, 쉼표·느낌표 금지, 15자 내외, 숫자나 반전 포함.\n\n주제: ',
+        quizzes: [
+          {
+            q: '쇼츠 첫 문장에서 가장 먼저 지워야 할 것은?',
+            opts: [
+              '가격이나 연비 숫자',
+              '"안녕하세요, 오늘은~" 같은 인사말',
+              '차량 핵심 장점'
+            ],
+            ans: 1,
+            exp: '인사말 2초 사이에 시청자가 넘겨버리므로 결론이나 숫자로 바로 시작해야 합니다.'
+          },
+          {
+            q: '쇼츠 하단 자막으로 가장 읽기 편한 형태는?',
+            opts: [
+              '한 화면에 3줄 이상 꽉 채운 문장',
+              '쉼표·느낌표 없이 10~15자 내외 한 줄씩 끊은 자막',
+              '작은 글씨로 전체 대본 띄우기'
+            ],
+            ans: 1,
+            exp: '짧은 한 줄 자막이 화면을 가리지 않고 시선에 바로 들어옵니다.'
+          }
+        ]
+      },
+      {
+        id: 'u2l3',
+        title: '8강. 인스타 카드뉴스 5장 압축법',
+        desc: '긴 블로그 글을 슬라이드 5장으로 쪼개기',
+        concept: '블로그에 쓴 글 하나로 인스타 카드뉴스도 바로 만들 수 있습니다. "1장 제목 / 2~4장 핵심 1가지씩 / 5장 저장·팔로우 유도"로 쪼개달라고 하세요.',
+        bad: '블로그 본문 전체를 인스타 캡션에 그대로 복사하기',
+        good: '"이 글을 카드뉴스 5장 분량으로 나눠서, 각 장마다 큰 제목 1줄 + 짧은 설명 2줄씩 뽑아줘."',
+        prompt: '아래 글을 인스타그램 카드뉴스 5장용으로 압축해 줘.\n- 1장: 시선 끄는 표지 제목\n- 2~4장: 각 장별 핵심 포인트 1개 (제목+2줄)\n- 5장: 저장·문의 유도\n\n원본 글: ',
+        quizzes: [
+          {
+            q: '긴 글 하나를 썼을 때 인스타·스레드까지 품을 줄여 확장하는 방법은?',
+            opts: [
+              '채널마다 처음부터 새로 자료를 찾는다',
+              '원본 글을 넣어 채널별 규격(5장 카드뉴스, 3줄 요약 등)으로 변환시킨다',
+              '똑같은 긴 글을 그대로 복붙한다'
+            ],
+            ans: 1,
+            exp: '원소스 멀티유즈로 원본 하나를 채널 규격에 맞게 압축시키는 게 가장 빠릅니다.'
+          },
+          {
+            q: '카드뉴스 1장(표지)에 가장 알맞은 문구는?',
+            opts: [
+              '배경 설명 5줄',
+              '이득이나 손해가 바로 보이는 짧은 제목 1줄',
+              '회사 연혁 소개'
+            ],
+            ans: 1,
+            exp: '표지는 넘겨보고 싶게 만드는 한 줄 핵심 이득이 가장 효과적입니다.'
+          }
+        ]
+      },
+      {
+        id: 'u2l4',
+        title: '9강. 단골 문의 FAQ 답변 템플릿',
+        desc: '매번 비슷한 질문 10초 만에 응대하기',
+        concept: '매물 문의나 인력 문의는 80%가 비슷한 질문입니다. 자주 오는 질문 5개를 모아 모범 답변을 3줄 이내로 만들어 두면 복사해서 바로 답할 수 있습니다.',
+        bad: '문의 올 때마다 매번 처음부터 새로 타이핑하기',
+        good: '"실차 위치·할부 여부·주행거리 확인·이전비 문의에 대한 정중하고 짧은 답변 4세트 만들어줘."',
+        prompt: '아래 자주 오는 고객 질문 4가지에 대해, 정중하지만 핵심만 담긴 2~3줄 답변 템플릿을 만들어 줘.\n1. \n2. \n3. \n4. ',
+        quizzes: [
+          {
+            q: '반복되는 고객 문의 응대 시간을 줄이는 가장 실용적인 방법은?',
+            opts: [
+              '질문 유형별 2~3줄 표준 답변을 미리 만들어 두고 숫자만 바꿔 보낸다',
+              '긴 안내문 PDF를 매번 보낸다',
+              '모든 질문을 통화로만 받는다'
+            ],
+            ans: 0,
+            exp: '짧은 표준 답변 템플릿을 만들어 두면 빠르고 누락 없이 응대할 수 있습니다.'
+          },
+          {
+            q: '답변 템플릿을 만들 때 꼭 비워두어야 할 칸은?',
+            opts: [
+              '인사말',
+              '매물마다 바뀌는 금액·위치·날짜 같은 변동 값',
+              '감사합니다'
+            ],
+            ans: 1,
+            exp: '[금액], [위치]처럼 대괄호로 비워두어야 실수로 다른 매물 숫자를 보내지 않습니다.'
+          }
+        ]
+      },
+      {
+        id: 'u2l5',
+        title: '10강. 실사 사진으로 판매 포인트 뽑기',
+        desc: '사진 올리고 장점·해시태그 한 번에 정리',
+        concept: '차량이나 물건 사진을 AI에 올리고 "이 사진에서 구매자가 좋아할 실사용 장점 3가지와 검색용 태그 10개 뽑아줘" 하면 글 쓰는 시간이 절반으로 줄어듭니다.',
+        bad: '사진만 찍어두고 뭐라고 쓸지 막막해서 업로드 미루기',
+        good: '사진 첨부 후 "이 실내 구조에서 가족 캠핑 시 장점 3가지만 사실 위주로 뽑아줘."',
+        prompt: '첨부한 사진에서 보이는 실제 특징을 바탕으로 아래 2가지를 정리해 줘.\n1. 구매자가 눈여겨볼 실사용 장점 3가지\n2. 카페·인스타 검색에 잘 걸리는 해시태그 10개',
+        quizzes: [
+          {
+            q: '실사 사진을 AI에게 보여주고 글감을 뽑을 때 주의할 점은?',
+            opts: [
+              '사진에 없는 옵션까지 상상해서 써달라고 한다',
+              '사진에 실제로 보이는 특징만 사실 위주로 뽑으라고 지시한다',
+              '화질을 무조건 낮춰서 올린다'
+            ],
+            ans: 1,
+            exp: '실제와 다른 옵션이 들어가면 분쟁이 생기므로 보이는 사실 기반을 강조해야 합니다.'
+          },
+          {
+            q: '해시태그는 어떤 기준으로 뽑는 게 좋을까요?',
+            opts: [
+              '아무 상관없는 인기 태그',
+              '실제 구매자가 검색할 차종·용도·지역 키워드',
+              '영어 단어만 20개'
+            ],
+            ans: 1,
+            exp: '지역·차종·용도처럼 실제 검색 의도에 맞는 태그가 유입에 도움이 됩니다.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'u3',
+    title: '3단계 · 업무·생활 시간 아끼기',
+    sub: '문서 요약, 문자 작성, 표 정리 바로 쓰기',
+    lessons: [
+      {
+        id: 'u3l1',
+        title: '11강. 계약서·약관 위험 조항 3줄 요약',
+        desc: '긴 글 다 읽지 말고 불리한 조건만 짚기',
+        concept: '길고 어려운 계약서나 안내문은 전체를 요약하지 말고 "나한테 돈이 더 나가거나 불리한 조항, 기한이 정해진 항목만 3줄로 뽑아줘"라고 물으세요.',
+        bad: '"이 계약서 요약해 줘." (뻔한 조항까지 다 나옴)',
+        good: '"이 글에서 위약금·자동연장·해지 기한·책임 면제 조항만 찾아서 번호 매겨 알려줘."',
+        prompt: '아래 문서에서 내가 손해 보거나 놓치기 쉬운 핵심 조건만 뽑아줘.\n- 확인 항목: 위약금, 해지 기한, 자동 갱신, 추가 비용\n\n문서 내용: ',
+        quizzes: [
+          {
+            q: '계약서나 이용약관을 AI로 검토할 때 가장 효과적인 질문은?',
+            opts: [
+              '"전체 내용을 비슷하게 줄여줘"',
+              '"위약금·자동갱신·해지 기한처럼 나에게 불리하거나 기한 있는 조건만 찾아줘"',
+              '"어려운 한자어를 영어로 바꿔줘"'
+            ],
+            ans: 1,
+            exp: '내가 확인하려는 리스크 항목을 콕 집어야 중요한 특약이 묻히지 않습니다.'
+          },
+          {
+            q: 'AI가 계약서 조항을 짚어준 뒤 꼭 해야 할 일은?',
+            opts: [
+              '그대로 믿고 안 본다',
+              'AI가 짚어준 해당 조항 원문만 직접 눈으로 한 번 확인한다',
+              '다시 번역한다'
+            ],
+            ans: 1,
+            exp: '어디를 봐야 할지 찾아주는 용도로 쓰고, 최종 금액·날짜는 원문을 확인하는 것이 안전합니다.'
+          }
+        ]
+      },
+      {
+        id: 'u3l2',
+        title: '12강. 거절·독촉 문자 부드럽게 다듬기',
+        desc: '감정 빼고 정중하면서도 확실하게 전달',
+        concept: '네고 거절이나 미수금·일정 독촉 문자는 직접 쓰면 딱딱하거나 감정적이 되기 쉽습니다. 내가 보낼 핵심 사실만 대충 적고 "기분 안 상하게 정중한 문자 2가지 버전 써줘" 하세요.',
+        bad: '고민하느라 답장을 미루거나 짧고 딱딱하게 보내기',
+        good: '"이번 달 잔금 아직 안 들어왔는데 거래처 관계 유지하면서 이번 주 금요일까지 입금 요청하는 문자 써줘."',
+        prompt: '아래 핵심 내용으로 상대방 기분 상하지 않게 정중하면서도 의사가 분명한 문자 2가지 버전(부드러운 버전 / 단호한 버전)을 써줘.\n\n상황: ',
+        quizzes: [
+          {
+            q: '어려운 거절이나 독촉 문자를 AI에게 맡길 때 가장 좋은 방법은?',
+            opts: [
+              '부드러운 버전과 단호한 버전 2가지를 받아서 고른다',
+              '무조건 길게 써달라고 한다',
+              '이모티콘을 최대한 많이 넣으라고 한다'
+            ],
+            ans: 0,
+            exp: '강도가 다른 2가지 버전을 받아보면 상황에 딱 맞는 톤을 고르기 쉽습니다.'
+          },
+          {
+            q: '초안 요청 시 꼭 함께 적어야 할 정보는?',
+            opts: [
+              '상대방과의 관계와 내가 원하는 정확한 마감일·금액',
+              '오늘 기분',
+              '상대방 별명'
+            ],
+            ans: 0,
+            exp: '관계(거래처·중고구매자 등)와 구체적 마감일이 들어가야 바로 보낼 문장이 나옵니다.'
+          }
+        ]
+      },
+      {
+        id: 'u3l3',
+        title: '13강. 캡처 이미지에서 숫자·일정 뽑기',
+        desc: '명세서·요금제·예약 화면 사진만 올리기',
+        concept: '일일이 타자로 옮겨 적을 필요 없습니다. 요금제 캡처, 명세서, 영수증 사진을 그대로 올리고 "표로 정리해서 월 합계랑 해지 조건만 뽑아줘" 하세요.',
+        bad: '캡처 화면 보고 숫자 하나씩 손으로 다시 치기',
+        good: '캡처 올리고 "이 화면에서 현재 요금제, 약정 남은 일수, 유료 부가서비스 금액만 뽑아줘."',
+        prompt: '첨부한 캡처 화면에서 아래 항목만 정확히 읽어서 표로 정리해 줘. 안 보이는 숫자는 추측하지 말고 [미확인]이라고 적어.\n- 뽑을 항목: ',
+        quizzes: [
+          {
+            q: '캡처 화면을 읽힐 때 정확도를 높이는 한 줄 지시는?',
+            opts: [
+              '"흐릿한 숫자도 대충 맞춰서 적어줘"',
+              '"화면에서 안 보이는 숫자는 추측하지 말고 [미확인]으로 표시해"',
+              '"배경 색깔도 설명해 줘"'
+            ],
+            ans: 1,
+            exp: '추측 금지 원칙을 주어야 작은 숫자를 잘못 읽는 실수를 막을 수 있습니다.'
+          },
+          {
+            q: '캡처 분석을 쓰기 가장 좋은 상황은?',
+            opts: [
+              '통신사 요금제·카드 명세서·부동산 매물 정보 비교',
+              '풍경 사진 감상',
+              '바탕화면 색 고르기'
+            ],
+            ans: 0,
+            exp: '숫자와 항목이 많은 화면을 빠르게 표로 바꿀 때 가장 큰 시간을 아낍니다.'
+          }
+        ]
+      },
+      {
+        id: 'u3l4',
+        title: '14강. 통화·음성 메모를 할 일로 바꾸기',
+        desc: '두서없이 말한 내용 정리하기',
+        concept: '운전 중이나 이동 중에 생각나는 대로 쭉 말하거나 적은 메모는 그대로 AI에 넣고 "해야 할 일 / 확인할 것 / 보류" 3칸으로만 나눠달라고 하세요.',
+        bad: '메모장에 두서없이 적어두고 나중에 다시 못 찾기',
+        good: '"방금 말한 내용에서 [내가 할 일], [상대방 답 기다릴 일], [날짜 있는 일정] 3개로만 분류해 줘."',
+        prompt: '아래 메모를 3가지로만 분류해 줘.\n1. 내가 바로 할 일\n2. 누군가에게 물어볼 일\n3. 날짜/기한이 있는 일정\n\n메모: ',
+        quizzes: [
+          {
+            q: '두서없는 음성 메모를 가장 실용적으로 정리하는 분류 기준은?',
+            opts: [
+              '가나다순 정렬',
+              '할 일 / 확인할 일 / 기한 있는 일정으로 구분',
+              '문장 길이순 정렬'
+            ],
+            ans: 1,
+            exp: '다음 행동과 기한 기준으로 나누어야 바로 실행으로 이어집니다.'
+          },
+          {
+            q: '정리된 결과에서 놓치기 쉬운 걸 막으려면?',
+            opts: [
+              '기한이 있는 항목은 캘린더 등록 여부까지 함께 체크한다',
+              '메모를 바로 지운다',
+              '글꼴을 바꾼다'
+            ],
+            ans: 0,
+            exp: '날짜가 있는 일은 바로 캘린더나 알림으로 넘겨야 잊지 않습니다.'
+          }
+        ]
+      },
+      {
+        id: 'u3l5',
+        title: '15강. 나만의 반복 체크리스트 만들기',
+        desc: '매주·매달 까먹는 일 자동화 기준 세우기',
+        concept: '자동차 검사, 보험 만기, 월세 수금처럼 반복되는 일은 한 번 기준을 잡아두면 편합니다. "내가 매달 챙겨야 할 일과 며칠 전에 알림 받으면 좋을지 표로 짜줘"로 시작해 보세요.',
+        bad: '생각날 때마다 급하게 처리하다 기한 놓치기',
+        good: '"차량 관리·수금·세금 일정 기준으로 [항목 | 주기 | 준비물 | 며칠 전 알림] 체크표 만들어줘."',
+        prompt: '내 업무([업무명])에서 매달/매주 반복되는 일을 빠뜨리지 않게 체크리스트를 만들어 줘.\n열 구성: 항목 | 주기 | 사전 알림 시점 | 필요 서류',
+        quizzes: [
+          {
+            q: '반복 업무 체크리스트에 꼭 들어가야 하는 열은?',
+            opts: [
+              '사전 알림 시점(며칠 전)과 준비물',
+              '작성자 취미',
+              '글자 수'
+            ],
+            ans: 0,
+            exp: '당일이 아니라 며칠 전에 준비할지 정해둬야 기한을 안 놓칩니다.'
+          },
+          {
+            q: '1단계부터 15강까지 중 AI에게 일을 잘 시키는 가장 큰 원칙은?',
+            opts: [
+              '한 줄로 대충 말하고 운에 맡긴다',
+              '예시(퓨샷)를 주고, 뼈대 먼저 확인하며, 출력 형식을 고정한다',
+              '무조건 영어로만 질문한다'
+            ],
+            ans: 1,
+            exp: '예시·단계 분할·형식 고정 3가지만 지켜도 AI 활용 능력이 확 달라집니다!'
+          }
+        ]
+      }
+    ]
+  }
+];
+
+const K_XP = 'ai_daily_xp';
+const K_STREAK = 'ai_daily_streak';
+const K_LAST = 'ai_daily_last_date';
+const K_DONE = 'ai_daily_done';
+
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function yesterdayStr() {
+  const d = new Date(Date.now() - 86400000);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getXP() { return parseInt(localStorage.getItem(K_XP) || '0', 10) || 0; }
+function getStreak() {
+  const s = parseInt(localStorage.getItem(K_STREAK) || '0', 10) || 0;
+  const last = localStorage.getItem(K_LAST) || '';
+  if (!last) return 0;
+  if (last === todayStr() || last === yesterdayStr()) return s;
+  return 0;
+}
+function getDone() {
+  try { return JSON.parse(localStorage.getItem(K_DONE) || '[]') || []; }
+  catch { return []; }
+}
+
+let state = {
+  tab: 'learn',
+  openUnits: { u1: true, u2: false, u3: false },
+  openPrompts: {},
+  study: null // { lessonId, step: 0(concept), 1(q1), 2(q2), 3(done), selected: null, checked: false, correct: false }
+};
+let navSeq = 0;
+
+function pushNav() {
+  navSeq += 1;
+  const snap = JSON.parse(JSON.stringify({ tab: state.tab, study: state.study }));
+  history.pushState(snap, '', `#n${navSeq}`);
+}
+
+window.addEventListener('popstate', (e) => {
+  if (e.state) {
+    state.tab = e.state.tab || 'learn';
+    state.study = e.state.study || null;
+  } else {
+    state.tab = 'learn';
+    state.study = null;
+  }
+  render();
+});
+
+function findLesson(id) {
+  for (const u of UNITS) {
+    for (const l of u.lessons) {
+      if (l.id === id) return l;
+    }
+  }
+  return UNITS[0].lessons[0];
+}
+
+function nextRecommendedLesson() {
+  const done = getDone();
+  for (const u of UNITS) {
+    for (const l of u.lessons) {
+      if (!done.includes(l.id)) return l;
+    }
+  }
+  return UNITS[0].lessons[0];
+}
+
+function renderHome() {
+  const xp = getXP();
+  const streak = getStreak();
+  const last = localStorage.getItem(K_LAST) || '';
+  const doneToday = last === todayStr();
+  const done = getDone();
+
+  document.getElementById('ui-streak').textContent = streak;
+  document.getElementById('ui-xp').textContent = xp;
+  const badge = document.getElementById('ui-today-badge');
+  badge.textContent = doneToday ? '오늘 학습 완료' : '오늘 미완료';
+  badge.className = 'today-badge' + (doneToday ? '' : ' wait');
+
+  const nextL = nextRecommendedLesson();
+  document.getElementById('hero-title').textContent = nextL.title;
+  document.getElementById('hero-desc').textContent = nextL.desc;
+  document.getElementById('hero-next').onclick = () => startLesson(nextL.id);
+
+  const uc = document.getElementById('unit-container');
+  uc.innerHTML = '';
+  for (const u of UNITS) {
+    const doneCnt = u.lessons.filter(l => done.includes(l.id)).length;
+    const isOpen = !!state.openUnits[u.id];
+    const box = document.createElement('div');
+    box.className = 'unit-box';
+
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'unit-head';
+    head.innerHTML = `
+      <div>
+        <div class="unit-title">${u.title}</div>
+        <div class="unit-meta">${u.sub}</div>
+      </div>
+      <div class="unit-progress">${doneCnt}/${u.lessons.length} ${isOpen ? '▲' : '▼'}</div>
+    `;
+    head.onclick = () => {
+      state.openUnits[u.id] = !state.openUnits[u.id];
+      renderHome();
+    };
+    box.appendChild(head);
+
+    if (isOpen) {
+      const list = document.createElement('div');
+      list.className = 'lesson-list';
+      for (const l of u.lessons) {
+        const isDone = done.includes(l.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lesson-btn' + (isDone ? ' done' : '');
+        btn.innerHTML = `
+          <div>
+            <div class="lesson-name">${l.title}</div>
+            <div class="lesson-desc">${l.desc}</div>
+          </div>
+          <div class="lesson-tag">${isDone ? '완료' : '학습'}</div>
+        `;
+        btn.onclick = () => startLesson(l.id);
+        list.appendChild(btn);
+      }
+      box.appendChild(list);
+    }
+    uc.appendChild(box);
+  }
+}
+
+function renderPrompts() {
+  const pl = document.getElementById('prompt-list');
+  pl.innerHTML = '';
+  for (const u of UNITS) {
+    for (const l of u.lessons) {
+      const isOpen = !!state.openPrompts[l.id];
+      const card = document.createElement('div');
+      card.className = 'prompt-card';
+
+      const head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'prompt-head';
+      head.innerHTML = `
+        <span style="font-size:17px; font-weight:800;">${l.title}</span>
+        <span style="font-size:15px; color:var(--brand); font-weight:800;">${isOpen ? '접기' : '열기'}</span>
+      `;
+      head.onclick = () => {
+        state.openPrompts[l.id] = !state.openPrompts[l.id];
+        renderPrompts();
+      };
+      card.appendChild(head);
+
+      if (isOpen) {
+        const body = document.createElement('div');
+        body.className = 'prompt-body';
+        const pre = document.createElement('pre');
+        pre.className = 'prompt-pre';
+        pre.textContent = l.prompt;
+        const cbtn = document.createElement('button');
+        cbtn.type = 'button';
+        cbtn.className = 'copy-btn';
+        cbtn.textContent = '프롬프트 복사하기';
+        cbtn.onclick = () => copyText(l.prompt, cbtn);
+        body.appendChild(pre);
+        body.appendChild(cbtn);
+        card.appendChild(body);
+      }
+      pl.appendChild(card);
+    }
+  }
+}
+
+function renderRecord() {
+  const xp = getXP();
+  const streak = getStreak();
+  const done = getDone();
+  document.getElementById('rec-streak').textContent = `${streak}일`;
+  document.getElementById('rec-xp').textContent = `${xp} XP`;
+  document.getElementById('rec-done').textContent = `${done.length} / 15`;
+  let lvl = '입문';
+  if (done.length >= 15) lvl = '실전 마스터';
+  else if (done.length >= 10) lvl = '고수';
+  else if (done.length >= 5) lvl = '중수';
+  else if (done.length >= 1) lvl = '새싹';
+  document.getElementById('rec-level').textContent = lvl;
+}
+
+function copyText(txt, btn) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '복사 완료!';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    }).catch(() => fallbackCopy(txt, btn));
+  } else {
+    fallbackCopy(txt, btn);
+  }
+}
+function fallbackCopy(txt, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  const old = btn.textContent;
+  btn.textContent = '복사 완료!';
+  setTimeout(() => { btn.textContent = old; }, 1400);
+}
+
+function startLesson(lessonId) {
+  state.study = { lessonId, step: 0, selected: null, checked: false, correct: false };
+  pushNav();
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderStudy() {
+  const s = state.study;
+  const l = findLesson(s.lessonId);
+  const pct = ((s.step + 1) / 4) * 100;
+  document.getElementById('study-prog').style.width = `${pct}%`;
+  document.getElementById('study-step-txt').textContent = `${s.step + 1}/4`;
+
+  const body = document.getElementById('study-body');
+  body.innerHTML = '';
+
+  if (s.step === 0) {
+    // 개념 + 비교
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h2 class="card-title">${l.title}</h2>
+      <p class="card-body">${l.concept}</p>
+      <div class="compare-box compare-bad">
+        <div class="compare-lbl">아쉬운 지시</div>
+        <div>${l.bad}</div>
+      </div>
+      <div class="compare-box compare-good">
+        <div class="compare-lbl">잘 먹히는 지시</div>
+        <div>${l.good}</div>
+      </div>
+    `;
+    body.appendChild(card);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'primary-btn';
+    btn.textContent = '실전 퀴즈 풀기 (1/2)';
+    btn.onclick = () => {
+      state.study = { lessonId: s.lessonId, step: 1, selected: null, checked: false, correct: false };
+      pushNav();
+      render();
+      window.scrollTo(0, 0);
+    };
+    body.appendChild(btn);
+  } else if (s.step === 1 || s.step === 2) {
+    const qObj = l.quizzes[s.step - 1];
+    const card = document.createElement('div');
+    card.className = 'card';
+    const qEl = document.createElement('div');
+    qEl.className = 'quiz-q';
+    qEl.textContent = `문제 ${s.step}. ${qObj.q}`;
+    card.appendChild(qEl);
+
+    const list = document.createElement('div');
+    list.className = 'opt-list';
+    qObj.opts.forEach((opt, idx) => {
+      const ob = document.createElement('button');
+      ob.type = 'button';
+      ob.className = 'opt-btn';
+      if (s.checked) {
+        if (idx === qObj.ans) ob.classList.add('correct');
+        else if (idx === s.selected) ob.classList.add('wrong');
+      } else if (s.selected === idx) {
+        ob.classList.add('selected');
+      }
+      ob.textContent = opt;
+      if (!s.checked) {
+        ob.onclick = () => {
+          s.selected = idx;
+          renderStudy();
+        };
+      }
+      list.appendChild(ob);
+    });
+    card.appendChild(list);
+
+    if (s.checked) {
+      const fb = document.createElement('div');
+      fb.className = 'feedback-box ' + (s.correct ? 'ok' : 'no');
+      fb.textContent = (s.correct ? '정답이에요! ' : '아쉬워요! ') + qObj.exp;
+      card.appendChild(fb);
+    }
+    body.appendChild(card);
+
+    const act = document.createElement('button');
+    act.type = 'button';
+    act.className = 'primary-btn';
+    if (!s.checked) {
+      act.textContent = '정답 확인';
+      act.disabled = s.selected === null;
+      act.onclick = () => {
+        s.checked = true;
+        s.correct = (s.selected === qObj.ans);
+        renderStudy();
+      };
+    } else {
+      act.textContent = s.step === 1 ? '다음 문제 (2/2)' : '학습 완료하기 (+20 XP)';
+      act.onclick = () => {
+        if (s.step === 2) completeLesson(s.lessonId);
+        state.study = { lessonId: s.lessonId, step: s.step + 1, selected: null, checked: false, correct: false };
+        pushNav();
+        render();
+        window.scrollTo(0, 0);
+      };
+    }
+    body.appendChild(act);
+  } else {
+    // 완료 화면
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h2 class="card-title">레슨 완료! +20 XP</h2>
+      <p class="card-body">오늘의 연속 학습이 기록됐어요. 아래 프롬프트를 복사해서 바로 써보세요.</p>
+      <pre class="prompt-pre">${l.prompt}</pre>
+    `;
+    const cbtn = document.createElement('button');
+    cbtn.type = 'button';
+    cbtn.className = 'copy-btn';
+    cbtn.textContent = '프롬프트 복사하기';
+    cbtn.onclick = () => copyText(l.prompt, cbtn);
+    card.appendChild(cbtn);
+    body.appendChild(card);
+
+    const homeBtn = document.createElement('button');
+    homeBtn.type = 'button';
+    homeBtn.className = 'primary-btn';
+    homeBtn.textContent = '목록으로 돌아가기';
+    homeBtn.onclick = () => {
+      state.study = null;
+      pushNav();
+      render();
+      window.scrollTo(0, 0);
+    };
+    body.appendChild(homeBtn);
+  }
+}
+
+function completeLesson(lessonId) {
+  const done = getDone();
+  if (!done.includes(lessonId)) {
+    done.push(lessonId);
+    localStorage.setItem(K_DONE, JSON.stringify(done));
+  }
+  const xp = getXP() + 20;
+  localStorage.setItem(K_XP, String(xp));
+
+  const today = todayStr();
+  const last = localStorage.getItem(K_LAST) || '';
+  if (last !== today) {
+    const prevStreak = getStreak();
+    localStorage.setItem(K_STREAK, String(prevStreak + 1));
+    localStorage.setItem(K_LAST, today);
+  }
+}
+
+function render() {
+  const inStudy = !!state.study;
+  document.getElementById('view-learn').classList.toggle('hidden', inStudy || state.tab !== 'learn');
+  document.getElementById('view-prompts').classList.toggle('hidden', inStudy || state.tab !== 'prompts');
+  document.getElementById('view-record').classList.toggle('hidden', inStudy || state.tab !== 'record');
+  document.getElementById('view-study').classList.toggle('hidden', !inStudy);
+  document.getElementById('bottom-tabs').classList.toggle('hidden', inStudy);
+
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === state.tab);
+  });
+
+  if (inStudy) renderStudy();
+  else if (state.tab === 'learn') renderHome();
+  else if (state.tab === 'prompts') renderPrompts();
+  else if (state.tab === 'record') renderRecord();
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    if (state.tab === btn.dataset.tab && !state.study) return;
+    state.tab = btn.dataset.tab;
+    state.study = null;
+    pushNav();
+    render();
+    window.scrollTo(0, 0);
+  };
+});
+
+document.getElementById('btn-study-back').onclick = () => {
+  history.back();
+};
+
+// 공유 링크 복사 (독립 웹앱에서는 prompt: 링크 대신 URL을 복사)
+const shareBtn = document.getElementById('btn-share');
+if (shareBtn) {
+  shareBtn.onclick = () => {
+    copyText(location.origin + location.pathname, shareBtn);
+  };
+}
+
+// 홈 화면 추가(PWA) — 오프라인 캐시
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// 초기 히스토리 세팅 & 렌더
+history.replaceState({ tab: 'learn', study: null }, '', '#home');
+render();
+</script>
+</body>
+</html>
