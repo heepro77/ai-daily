@@ -1422,10 +1422,11 @@ function renderStudy() {
         renderStudy();
       };
     } else {
-      act.textContent = s.step === 1 ? '다음 문제 (2/2)' : '학습 완료하기 (+20 XP)';
+      act.textContent = s.step === 1 ? '다음 문제 (2/2)' : (getDone().includes(s.lessonId) ? '학습 완료하기 (복습)' : '학습 완료하기 (+20 XP)');
       act.onclick = () => {
-        if (s.step === 2) completeLesson(s.lessonId);
-        state.study = { lessonId: s.lessonId, step: s.step + 1, selected: null, checked: false, correct: false };
+        let gained = 0;
+        if (s.step === 2) gained = completeLesson(s.lessonId);
+        state.study = { lessonId: s.lessonId, step: s.step + 1, selected: null, checked: false, correct: false, gained };
         pushNav();
         render();
         window.scrollTo(0, 0);
@@ -1434,11 +1435,13 @@ function renderStudy() {
     body.appendChild(act);
   } else {
     // 완료 화면
+    const gained = s.gained || 0;
+    const revisit = gained === 0;
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
-      <h2 class="card-title">레슨 완료! +20 XP</h2>
-      <p class="card-body">오늘의 연속 학습이 기록됐어요. 아래 프롬프트를 복사해서 바로 써보세요.</p>
+      <h2 class="card-title">${revisit ? '복습 완료!' : '레슨 완료! +' + gained + ' XP'}</h2>
+      <p class="card-body">${revisit ? '이미 완료한 레슨이에요. 프롬프트는 계속 쓸 수 있어요.' : '오늘의 연속 학습이 기록됐어요. 아래 프롬프트를 복사해서 바로 써보세요.'}</p>
       <pre class="prompt-pre">${l.prompt}</pre>
     `;
     const cbtn = document.createElement('button');
@@ -1465,12 +1468,14 @@ function renderStudy() {
 
 function completeLesson(lessonId) {
   const done = getDone();
+  let gained = 0;
+  // 같은 레슨은 XP를 한 번만 지급 (뒤로가기·복습 반복으로 무한 적립되는 것 방지)
   if (!done.includes(lessonId)) {
     done.push(lessonId);
     localStorage.setItem(K_DONE, JSON.stringify(done));
+    localStorage.setItem(K_XP, String(getXP() + 20));
+    gained = 20;
   }
-  const xp = getXP() + 20;
-  localStorage.setItem(K_XP, String(xp));
 
   const today = todayStr();
   const last = localStorage.getItem(K_LAST) || '';
@@ -1479,6 +1484,7 @@ function completeLesson(lessonId) {
     localStorage.setItem(K_STREAK, String(prevStreak + 1));
     localStorage.setItem(K_LAST, today);
   }
+  return gained;
 }
 
 function render() {
